@@ -54,7 +54,7 @@
     8:{simple:qs[8]?.sample,explain:'sorted(pairs, key=lambda pair: pair[1]) sorts the pairs using each pair’s second value. lambda pair: pair[1] means: “given a pair, use item 1 as its sort key.”'},
     9:{simple:qs[9]?.sample,explain:'nums[:k] means the first k values. After the first sum, each slide adds nums[i], the new value entering the window, and subtracts nums[i-k], the old value leaving it.'},
     11:{simple:qs[11]?.sample,explain:'// is integer division. left + (right - left) // 2 returns the middle index between left and right.'},
-    12:{simple:qs[12]?.sample,explain:'deque is Python’s efficient queue. append(value) adds to the back; popleft() removes from the front.'},
+    12:{simple:qs[12]?.sample,explain:'The first loop adds every item to the back of the queue. The while loop removes items from the front until the queue is empty, recording their removal order.'},
     13:{simple:qs[13]?.sample,explain:'graph.get(node, []) looks up node in the dictionary. If node is missing, it returns [] instead of raising an error.'},
     16:{simple:qs[16]?.sample,explain:'value, left, right = tree unpacks the three parts of a tree node. The function returns the root value first, then recursively collects the left subtree and right subtree.'},
     17:{simple:'def heap_order(nums):\n    return sorted(nums)',explain:'sorted(nums) returns a new list containing all values in ascending order.',deep:qs[17]?.sample,why:'Sorting is simplest for this exact output. The heap version is included because the exercise is teaching heap operations.'},

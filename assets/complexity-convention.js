@@ -26,7 +26,7 @@
     window_sums:'def window_sums(nums: list[int], k: int) -> list[int]:',
     prefix_sums:'def prefix_sums(nums: list[int]) -> list[int]:',
     middle_index:'def middle_index(left: int, right: int) -> int:',
-    drain_queue:'def drain_queue(ops: list[list[object]]) -> list[int]:',
+    drain_queue:'def drain_queue(items: list[int]) -> list[int]:',
     linked_values:'def linked_values(head: list | None) -> list[int]:',
     factorial:'def factorial(n: int) -> int:',
     preorder:'def preorder(tree: list | None) -> list[int]:',

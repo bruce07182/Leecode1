@@ -51,6 +51,15 @@ function requireUser(){if(user)return true;document.body.classList.add("auth-loc
 window.foundationRequireUser=requireUser;
 const basicIndexes=()=>qs.map((q,i)=>q.level==="basic"?i:-1).filter(i=>i>=0);
 const combinationIndexes=()=>qs.map((q,i)=>q.level==="combination"?i:-1).filter(i=>i>=0);
+// Storage identity and legacy array indexes remain unchanged. Curriculum order is independent.
+function curriculumIndexes(indexes){
+ const allowed=new Set(indexes), done=new Set(), active=new Set(), ordered=[];
+ function visit(i){if(done.has(i))return;if(active.has(i))throw new Error("Circular exercise dependency: "+i);active.add(i);for(const d of qs[i].deps||[])if(allowed.has(d))visit(d);active.delete(i);done.add(i);ordered.push(i);}
+ indexes.forEach(visit);return ordered;
+}
+const basicLearningOrder=()=>curriculumIndexes(basicIndexes());
+const combinationLearningOrder=()=>curriculumIndexes(combinationIndexes());
+const allLearningOrder=()=>curriculumIndexes([...basicIndexes(),...combinationIndexes()]);
 function exerciseIdentity(i){const type=qs[i].level==="basic"?"B":"C",list=type==="B"?basicIndexes():combinationIndexes();return {type,number:list.indexOf(i)+1}}
 function exerciseId(i){const x=exerciseIdentity(i);return x.type+x.number}
 const foundationState=new Map();
@@ -69,7 +78,7 @@ function questionGroup(i){return qs[i].level==="basic"?"basic":"combination"}
 function displayTitle(i){const name=qs[i].title.replace(/^\d+\.\s*/,"");return exerciseId(i)+" · "+name}
 
 function syncQuestionGroup(){if(groupSel&&qs[idx])groupSel.value=questionGroup(idx)}
-function refreshOptions(){if(!groupSel)return;const current=Number(sel.value);sel.innerHTML="";qs.forEach((x,i)=>{if(questionGroup(i)!==groupSel.value)return;const o=document.createElement("option");o.value=i;const ok=unlocked(i);o.disabled=!ok;o.textContent=(completed(i)?"✓ ":"")+displayTitle(i)+(masteryOf(i)==="Mastered"?" ★":"")+(ok?"":" 🔒");sel.appendChild(o)});if([...sel.options].some(o=>Number(o.value)===current))sel.value=String(current);else{const first=[...sel.options].find(o=>!o.disabled)||sel.options[0];if(first)sel.value=first.value}renderRecommendation()}
+function refreshOptions(){if(!groupSel)return;const current=Number(sel.value);sel.innerHTML="";(groupSel.value==="basic"?basicLearningOrder():combinationLearningOrder()).forEach(i=>{const o=document.createElement("option");o.value=i;const ok=unlocked(i);o.disabled=!ok;o.textContent=(completed(i)?"✓ ":"")+displayTitle(i)+(masteryOf(i)==="Mastered"?" ★":"")+(ok?"":" 🔒");sel.appendChild(o)});if([...sel.options].some(o=>Number(o.value)===current))sel.value=String(current);else{const first=[...sel.options].find(o=>!o.disabled)||sel.options[0];if(first)sel.value=first.value}renderRecommendation()}
 function implementationSpec(x){return x.sig}
 function renderQuestionExamples(x){
  const el=document.getElementById("questionExamples");
@@ -92,7 +101,7 @@ window.foundationReviewApi.masteryOf=masteryOf;
 function reviewDue(i){const h=getHistory(i).filter(a=>a.passed);if(!h.length)return false;const days=masteryOf(i)==="Mastered"?7:2;return Date.now()-new Date(h[h.length-1].time).getTime()>=days*86400000}
 function activeFoundationPool(){
  const unfinishedBasics=basicIndexes().filter(i=>!completed(i));
- return unfinishedBasics.length?basicIndexes():qs.map((_,i)=>i);
+ return unfinishedBasics.length?basicLearningOrder():allLearningOrder();
 }
 function recommendationOptions(){
  const pool=activeFoundationPool().filter(i=>unlocked(i)),out=[],used=new Set();

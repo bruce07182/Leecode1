@@ -34,7 +34,7 @@
   btn.onclick=()=>{
     if(box.classList.contains('show')){box.classList.remove('show');box.innerHTML='';return;}
     const x=qs[idx],lesson=sharedLesson(x);
-    const prereqs=(x.deps||[]).map(i=>qs[i]).filter(Boolean).map(q=>{const l=sharedLesson(q);return '<details><summary>'+esc(q.title.replace(/^\\d+\\.\\s*/,''))+'</summary><div>'+l.tip+'</div>'+(l.ex?'<pre class="dsCode">'+esc(l.ex)+'</pre>':'')+'</details>'}).join('');
+    const prereqs=(x.deps||[]).map(i=>qs[i]).filter(Boolean).map(q=>{const l=sharedLesson(q);return '<details><summary>'+esc(displayTitle(qs.indexOf(q)))+'</summary><div>'+l.tip+'</div>'+(l.ex?'<pre class="dsCode">'+esc(l.ex)+'</pre>':'')+'</details>'}).join('');
     window.foundationState.get(exerciseId(idx)).usedHelp=true;
     box.classList.add('show');
     box.innerHTML=lesson

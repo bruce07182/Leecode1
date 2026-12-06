@@ -73,7 +73,7 @@ const foundationState=new Map();
 function stateFor(i){const id=exerciseId(i);if(!foundationState.has(id))foundationState.set(id,{code:"",history:[],complexity:null,usedHelp:false});return foundationState.get(id)}
 function setState(i,patch){Object.assign(stateFor(i),patch)}
 window.foundationState=foundationState;
-window.foundationReviewApi={questions:qs,state:foundationState,exerciseId,learningId,learningOrder:allLearningOrder,masteryOf:null};
+window.foundationReviewApi={questions:qs,learningClass,state:foundationState,exerciseId,learningId,learningOrder:allLearningOrder,masteryOf:null};
 
 const ADMIN_EMAIL="bruce0421@gmail.com";
 const db=supabase.createClient("https://eylaymrbyjjbvkgebvzv.supabase.co","sb_publishable_SXbGa-hEOpxjEpk3bvsJEw_AByTO9I9");
@@ -81,12 +81,12 @@ const sel=document.getElementById("q"),groupSel=document.getElementById("questio
 function completed(i){return getHistory(i).some(a=>a.passed)}
 window.foundationCompleted=completed;
 function unlocked(i){return qs[i].deps.every(completed)}
-function questionGroup(i){return learningClass(i)==="basic"?"basic":"combination"}
+function questionGroup(i){return learningClass(i)}
 function learningId(i){return exerciseId(i)}
 function displayTitle(i){const name=qs[i].title.replace(/^\d+\.\s*/,"");return learningId(i)+" · "+name+(learningClass(i)==="extended"?" (Extended)":learningClass(i)==="combination"&&qs[i].level==="basic"?" (Combined)":"")}
 
 function syncQuestionGroup(){if(groupSel&&qs[idx])groupSel.value=questionGroup(idx)}
-function refreshOptions(){if(!groupSel)return;const current=Number(sel.value);sel.innerHTML="";(groupSel.value==="basic"?basicLearningOrder():[...extendedLearningOrder(),...combinationLearningOrder()]).forEach(i=>{const o=document.createElement("option");o.value=i;const ok=unlocked(i);o.disabled=!ok;o.textContent=(completed(i)?"✓ ":"")+displayTitle(i)+(masteryOf(i)==="Mastered"?" ★":"")+(ok?"":" 🔒");sel.appendChild(o)});if([...sel.options].some(o=>Number(o.value)===current))sel.value=String(current);else{const first=[...sel.options].find(o=>!o.disabled)||sel.options[0];if(first)sel.value=first.value}renderRecommendation()}
+function refreshOptions(){if(!groupSel)return;const current=Number(sel.value);sel.innerHTML="";(groupSel.value==="basic"?basicLearningOrder():groupSel.value==="extended"?extendedLearningOrder():combinationLearningOrder()).forEach(i=>{const o=document.createElement("option");o.value=i;const ok=unlocked(i);o.disabled=!ok;o.textContent=(completed(i)?"✓ ":"")+displayTitle(i)+(masteryOf(i)==="Mastered"?" ★":"")+(ok?"":" 🔒");sel.appendChild(o)});if([...sel.options].some(o=>Number(o.value)===current))sel.value=String(current);else{const first=[...sel.options].find(o=>!o.disabled)||sel.options[0];if(first)sel.value=first.value}renderRecommendation()}
 function implementationSpec(x){return x.sig}
 function renderQuestionExamples(x){
  const el=document.getElementById("questionExamples");

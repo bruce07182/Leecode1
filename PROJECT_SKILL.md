@@ -249,3 +249,6 @@ Use Git history and small commits for recovery. Never discard current user progr
 
 ### Fundamentals navigation
 Use Fundamentals (formerly Basic) with All / Simple / Algorithms subfilters in Practice and Review. Extended and Combined remain standalone. Simple covers elementary conditions, loops, search and data operations; Algorithms covers fundamental algorithmic patterns. Preserve internal basic keys and B-series IDs. Prioritize Simple fundamentals, then prerequisite-ready learning. Philosophy: Learn → Adapt → Combine → Apply.
+
+### Visible curriculum numbering
+Use B1–Bn for Fundamentals (Simple before Algorithms), E1–En for Extended and C1–Cn for Combined, each in prerequisite order. LC IDs retain official problem numbers. Display IDs are not canonical storage IDs: preserve existing exercise identities, array indexes, answer/test association and progress. Update static learning references when renumbering; never use a display ID to look up persisted progress.

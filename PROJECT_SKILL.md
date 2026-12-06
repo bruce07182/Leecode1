@@ -252,3 +252,6 @@ Use Fundamentals (formerly Basic) with All / Simple / Algorithms subfilters in P
 
 ### Visible curriculum numbering
 Use B1–Bn for Fundamentals (Simple before Algorithms), E1–En for Extended and C1–Cn for Combined, each in prerequisite order. LC IDs retain official problem numbers. Display IDs are not canonical storage IDs: preserve existing exercise identities, array indexes, answer/test association and progress. Update static learning references when renumbering; never use a display ID to look up persisted progress.
+
+### Cross-category skill filters and learning families
+Use Elementary / Algorithms / All for every category, not only Fundamentals. Provide All categories and a Learning Family filter so learners can follow related Fundamentals, Extended and Combined exercises in prerequisite order. Families may overlap; use explicit exercise membership, not title matching. Preserve B/E/C numbering and canonical storage IDs regardless of filter. Prefer family-based learning and connect to LeetCode applications when references are verified.

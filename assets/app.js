@@ -72,10 +72,10 @@ function curriculumIndexes(indexes){
  indexes.forEach(visit);return ordered;
 }
 const learningClass=i=>[47,50,51,54,55,56].includes(i)?"extended":[0,1,40,46,48,49].includes(i)?"combination":qs[i].level;
-const basicLearningOrder=()=>curriculumIndexes([...new Set([...[0,1,2,47,48,49,46,50,51,40,3,37,39,4,5,6,38,7,12,8,10,9,11,41,14,42,43,13,44,15,16,17,18,45],...basicIndexes()])].filter(i=>learningClass(i)==="basic"));
-const combinationLearningOrder=()=>curriculumIndexes([...new Set([...[19,20,21,22,23,26,27,24,25,29,30,28,31,33,36,34,35,32],...combinationIndexes(),0,1,40,46,48,49])].filter(i=>learningClass(i)==="combination"));
+const basicLearningOrder=()=>curriculumIndexes([53,57,58,52,2,3,37,39,38,5,6,4,7,12,8,10,9,11,41,14,42,43,13,44,15,16,17,18,45].filter(i=>learningClass(i)==="basic"));
+const combinationLearningOrder=()=>curriculumIndexes([0,1,59,60,46,48,49,40,19,20,21,22,23,26,27,24,25,29,30,28,31,33,36,34,35,32].filter(i=>learningClass(i)==="combination"));
 const fundamentalType=i=>[2,3,5,6,37,38,39,52,53,57,58].includes(i)?"simple":"algorithms";
-const extendedLearningOrder=()=>curriculumIndexes([47,51,50,54,55,56]);
+const extendedLearningOrder=()=>curriculumIndexes([54,55,56,47,51,50]);
 const allLearningOrder=()=>curriculumIndexes([...basicLearningOrder(),...extendedLearningOrder(),...combinationLearningOrder()]);
 function exerciseIdentity(i){const type=qs[i].level==="basic"?"B":"C",list=type==="B"?basicIndexes():combinationIndexes();return {type,number:list.indexOf(i)+1}}
 function exerciseId(i){const x=exerciseIdentity(i);return x.type+x.number}
@@ -92,7 +92,7 @@ function completed(i){return getHistory(i).some(a=>a.passed)}
 window.foundationCompleted=completed;
 function unlocked(i){return qs[i].deps.every(completed)}
 function questionGroup(i){return learningClass(i)}
-function learningId(i){return exerciseId(i)}
+function learningId(i){const c=learningClass(i),order=c==="basic"?basicLearningOrder():c==="extended"?extendedLearningOrder():combinationLearningOrder();return (c==="basic"?"B":c==="extended"?"E":"C")+(order.indexOf(i)+1)}
 function displayTitle(i){const name=qs[i].title.replace(/^\d+\.\s*/,"");return learningId(i)+" · "+name+(learningClass(i)==="extended"?" (Extended)":learningClass(i)==="combination"&&qs[i].level==="basic"?" (Combined)":"")}
 
 function syncQuestionGroup(){if(groupSel&&qs[idx]){groupSel.value=questionGroup(idx);const sub=document.getElementById("fundamentalType");if(sub.value&&sub.value!==fundamentalType(idx))sub.value=""}}

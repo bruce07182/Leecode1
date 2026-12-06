@@ -246,3 +246,6 @@ Use Git history and small commits for recovery. Never discard current user progr
 - Do not confuse mathematical novelty with algorithmic novelty: a genuinely new algorithm may still be Basic. Avoid duplicate Basics; retain useful variations as Extended practice.
 - Keep Basic, Extended and Combination as independent Practice/Review categories; Basic-first recommendations use actual learning classification. Keep immutable storage IDs and saved progress independent of classification. Update prerequisites, maps, review, LeetCode references and complexity explanations consistently.
 - Before declaring implementation complete, verify syntax, actual curriculum coverage, unique and stable storage IDs, dependency ordering, exercise tests, category navigation and successful GitHub Actions Preflight; distinguish CI from live deployment/browser verification.
+
+### Fundamentals navigation
+Use Fundamentals (formerly Basic) with All / Simple / Algorithms subfilters in Practice and Review. Extended and Combined remain standalone. Simple covers elementary conditions, loops, search and data operations; Algorithms covers fundamental algorithmic patterns. Preserve internal basic keys and B-series IDs. Prioritize Simple fundamentals, then prerequisite-ready learning. Philosophy: Learn → Adapt → Combine → Apply.

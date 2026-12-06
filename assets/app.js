@@ -74,7 +74,10 @@ function curriculumIndexes(indexes){
 const learningClass=i=>[47,50,51,54,55,56].includes(i)?"extended":[0,1,40,46,48,49].includes(i)?"combination":qs[i].level;
 const basicLearningOrder=()=>curriculumIndexes([53,57,58,52,2,3,37,39,38,5,6,4,7,12,8,10,9,11,41,14,42,43,13,44,15,16,17,18,45].filter(i=>learningClass(i)==="basic"));
 const combinationLearningOrder=()=>curriculumIndexes([0,1,59,60,46,48,49,40,19,20,21,22,23,26,27,24,25,29,30,28,31,33,36,34,35,32].filter(i=>learningClass(i)==="combination"));
-const fundamentalType=i=>[2,3,5,6,37,38,39,52,53,57,58].includes(i)?"simple":"algorithms";
+const fundamentalType=i=>[2,3,5,6,37,38,39,52,53,57,58,47,50,51,54,55,56,0,1,40,46,48,49,59,60].includes(i)?"simple":"algorithms";
+const learningFamilies={"Conditions":[53,54,55,56,0,1,59,60],"Counting and filtering":[57,58,0,1,59,60,53,55],"Extrema":[2,47,50,51,40,46,48,49,52],"Search":[52,59,48,49,11,26,27,37],"Strings and hashing":[3,37,39,5,6,38,19,20,21],"Pointers and windows":[4,9,41,19,14,42,43],"Stacks and queues":[7,12,22,23,28,30],"Sorting and greedy":[8,24,25,31],"Prefix sums":[10],"Graphs and trees":[13,44,16,28,29,30,12],"Recursion and backtracking":[15,16,45,32,36],"Dynamic programming":[18,33,34,35,36],"Heaps":[17,31]};
+const familyMatches=(i,f)=>!f||!!learningFamilies[f]?.includes(i);
+function populateFamilyPicker(el){if(el&&el.options.length===1)Object.keys(learningFamilies).forEach(f=>el.add(new Option(f,f)))}
 const extendedLearningOrder=()=>curriculumIndexes([54,55,56,47,51,50]);
 const allLearningOrder=()=>curriculumIndexes([...basicLearningOrder(),...extendedLearningOrder(),...combinationLearningOrder()]);
 function exerciseIdentity(i){const type=qs[i].level==="basic"?"B":"C",list=type==="B"?basicIndexes():combinationIndexes();return {type,number:list.indexOf(i)+1}}
@@ -83,7 +86,7 @@ const foundationState=new Map();
 function stateFor(i){const id=exerciseId(i);if(!foundationState.has(id))foundationState.set(id,{code:"",history:[],complexity:null,usedHelp:false});return foundationState.get(id)}
 function setState(i,patch){Object.assign(stateFor(i),patch)}
 window.foundationState=foundationState;
-window.foundationReviewApi={questions:qs,learningClass,fundamentalType,state:foundationState,exerciseId,learningId,learningOrder:allLearningOrder,masteryOf:null};
+window.foundationReviewApi={questions:qs,learningClass,fundamentalType,learningFamilies,familyMatches,populateFamilyPicker,state:foundationState,exerciseId,learningId,learningOrder:allLearningOrder,masteryOf:null};
 
 const ADMIN_EMAIL="bruce0421@gmail.com";
 const db=supabase.createClient("https://eylaymrbyjjbvkgebvzv.supabase.co","sb_publishable_SXbGa-hEOpxjEpk3bvsJEw_AByTO9I9");
@@ -95,8 +98,8 @@ function questionGroup(i){return learningClass(i)}
 function learningId(i){const c=learningClass(i),order=c==="basic"?basicLearningOrder():c==="extended"?extendedLearningOrder():combinationLearningOrder();return (c==="basic"?"B":c==="extended"?"E":"C")+(order.indexOf(i)+1)}
 function displayTitle(i){const name=qs[i].title.replace(/^\d+\.\s*/,"");return learningId(i)+" · "+name+(learningClass(i)==="extended"?" (Extended)":learningClass(i)==="combination"&&qs[i].level==="basic"?" (Combined)":"")}
 
-function syncQuestionGroup(){if(groupSel&&qs[idx]){groupSel.value=questionGroup(idx);const sub=document.getElementById("fundamentalType");if(sub.value&&sub.value!==fundamentalType(idx))sub.value=""}}
-function refreshOptions(){if(!groupSel)return;const sub=document.getElementById("fundamentalType");sub.hidden=groupSel.value!=="basic";const current=Number(sel.value);sel.innerHTML="";(groupSel.value==="basic"?basicLearningOrder().filter(i=>!sub.value||fundamentalType(i)===sub.value):groupSel.value==="extended"?extendedLearningOrder():combinationLearningOrder()).forEach(i=>{const o=document.createElement("option");o.value=i;const ok=unlocked(i);o.disabled=!ok;o.textContent=(completed(i)?"✓ ":"")+displayTitle(i)+(masteryOf(i)==="Mastered"?" ★":"")+(ok?"":" 🔒");sel.appendChild(o)});if([...sel.options].some(o=>Number(o.value)===current))sel.value=String(current);else{const first=[...sel.options].find(o=>!o.disabled)||sel.options[0];if(first)sel.value=first.value}renderRecommendation()}
+function syncQuestionGroup(){if(groupSel&&qs[idx]){if(groupSel.value!=="all")groupSel.value=questionGroup(idx);const sub=document.getElementById("fundamentalType");if(sub.value&&sub.value!==fundamentalType(idx))sub.value=""}}
+function refreshOptions(){if(!groupSel)return;const sub=document.getElementById("fundamentalType");sub.hidden=false;const family=document.getElementById("learningFamily");populateFamilyPicker(family);const current=Number(sel.value);sel.innerHTML="";(groupSel.value==="all"?allLearningOrder():groupSel.value==="basic"?basicLearningOrder():groupSel.value==="extended"?extendedLearningOrder():combinationLearningOrder()).filter(i=>(!sub.value||fundamentalType(i)===sub.value)&&familyMatches(i,family.value)).forEach(i=>{const o=document.createElement("option");o.value=i;const ok=unlocked(i);o.disabled=!ok;o.textContent=(completed(i)?"✓ ":"")+displayTitle(i)+(masteryOf(i)==="Mastered"?" ★":"")+(ok?"":" 🔒");sel.appendChild(o)});if([...sel.options].some(o=>Number(o.value)===current))sel.value=String(current);else{const first=[...sel.options].find(o=>!o.disabled)||sel.options[0];if(first)sel.value=first.value}renderRecommendation()}
 function implementationSpec(x){return x.sig}
 function renderQuestionExamples(x){
  const el=document.getElementById("questionExamples");
@@ -205,7 +208,7 @@ function queueCloud(){
  },800);
 }
 const recommendMenuBtn=document.getElementById("recommendMenuBtn");if(recommendMenuBtn)recommendMenuBtn.onclick=()=>{if(!requireUser())return;const menu=document.getElementById("recommendMenu");const opening=menu.classList.contains("hidden");if(opening)renderRecommendation();menu.classList.toggle("hidden");recommendMenuBtn.setAttribute("aria-expanded",String(opening))};
-document.getElementById("fundamentalType").onchange=()=>{refreshOptions();load();loadCloud()};groupSel.onchange=()=>{refreshOptions();load();loadCloud();if(!document.getElementById("mapCard").classList.contains("hidden"))renderConceptMap()};sel.onchange=()=>{load();loadCloud()};code.oninput=()=>{setState(idx,{code:code.value});queueCloud()};groupSel.value=questionGroup(idx);refreshOptions();load(false);
+document.getElementById("learningFamily").onchange=()=>{refreshOptions();if(sel.options.length){load();loadCloud()}};document.getElementById("fundamentalType").onchange=()=>{refreshOptions();if(sel.options.length){load();loadCloud()}};groupSel.onchange=()=>{refreshOptions();if(sel.options.length){load();loadCloud()};if(!document.getElementById("mapCard").classList.contains("hidden"))renderConceptMap()};sel.onchange=()=>{load();loadCloud()};code.oninput=()=>{setState(idx,{code:code.value});queueCloud()};groupSel.value=questionGroup(idx);refreshOptions();load(false);
 function isAdmin(){return !!user&&String(user.email||"").toLowerCase()===ADMIN_EMAIL}
 async function loadAdminProgress(){
  const status=document.getElementById("adminStatus"),host=document.getElementById("adminUsers");if(!status||!host)return;

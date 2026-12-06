@@ -232,3 +232,9 @@ Use Git history and small commits for recovery. Never discard current user progr
 - Maximum and linear search are Basics; minimum and running extrema are Extended; ordered/unordered maximum difference and extrema locations are Combinations.
 - Classification is independent of immutable storage identity; never renumber existing exercises or migrate saved progress merely to change learning category.
 - Basic-first recommendations consider only actual Basics. Preserve prerequisite gating and update map/LeetCode references when extending this model.
+
+### Mathematical skill families
+- Teach one representative Basic exercise per underlying mathematical concept; variations of that concept are Extended, not additional Basics.
+- Arithmetic: addition is representative; subtraction, multiplication and division are extensions. Comparison: positive check is representative; negative, zero and threshold checks are extensions. Modulo: even check is representative; odd and general divisibility are extensions. Extrema: maximum is representative; minimum and running extrema are extensions. Accumulation: sum is representative; product and cumulative sum are extensions when they only adapt the accumulation pattern.
+- When a task composes independent skills (e.g. counting even values or finding a maximum among positive values), classify it as Combination. Do not classify a genuinely new algorithm as Extended merely because it uses arithmetic.
+- Preserve existing exercise storage identities, prerequisites and progress; use learning classification independently.

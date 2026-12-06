@@ -74,6 +74,7 @@ function curriculumIndexes(indexes){
 const learningClass=i=>[47,50,51,54,55,56].includes(i)?"extended":[0,1,40,46,48,49].includes(i)?"combination":qs[i].level;
 const basicLearningOrder=()=>curriculumIndexes([...new Set([...[0,1,2,47,48,49,46,50,51,40,3,37,39,4,5,6,38,7,12,8,10,9,11,41,14,42,43,13,44,15,16,17,18,45],...basicIndexes()])].filter(i=>learningClass(i)==="basic"));
 const combinationLearningOrder=()=>curriculumIndexes([...new Set([...[19,20,21,22,23,26,27,24,25,29,30,28,31,33,36,34,35,32],...combinationIndexes(),0,1,40,46,48,49])].filter(i=>learningClass(i)==="combination"));
+const fundamentalType=i=>[2,3,5,6,37,38,39,52,53,57,58].includes(i)?"simple":"algorithms";
 const extendedLearningOrder=()=>curriculumIndexes([47,51,50,54,55,56]);
 const allLearningOrder=()=>curriculumIndexes([...basicLearningOrder(),...extendedLearningOrder(),...combinationLearningOrder()]);
 function exerciseIdentity(i){const type=qs[i].level==="basic"?"B":"C",list=type==="B"?basicIndexes():combinationIndexes();return {type,number:list.indexOf(i)+1}}
@@ -82,7 +83,7 @@ const foundationState=new Map();
 function stateFor(i){const id=exerciseId(i);if(!foundationState.has(id))foundationState.set(id,{code:"",history:[],complexity:null,usedHelp:false});return foundationState.get(id)}
 function setState(i,patch){Object.assign(stateFor(i),patch)}
 window.foundationState=foundationState;
-window.foundationReviewApi={questions:qs,learningClass,state:foundationState,exerciseId,learningId,learningOrder:allLearningOrder,masteryOf:null};
+window.foundationReviewApi={questions:qs,learningClass,fundamentalType,state:foundationState,exerciseId,learningId,learningOrder:allLearningOrder,masteryOf:null};
 
 const ADMIN_EMAIL="bruce0421@gmail.com";
 const db=supabase.createClient("https://eylaymrbyjjbvkgebvzv.supabase.co","sb_publishable_SXbGa-hEOpxjEpk3bvsJEw_AByTO9I9");
@@ -94,8 +95,8 @@ function questionGroup(i){return learningClass(i)}
 function learningId(i){return exerciseId(i)}
 function displayTitle(i){const name=qs[i].title.replace(/^\d+\.\s*/,"");return learningId(i)+" · "+name+(learningClass(i)==="extended"?" (Extended)":learningClass(i)==="combination"&&qs[i].level==="basic"?" (Combined)":"")}
 
-function syncQuestionGroup(){if(groupSel&&qs[idx])groupSel.value=questionGroup(idx)}
-function refreshOptions(){if(!groupSel)return;const current=Number(sel.value);sel.innerHTML="";(groupSel.value==="basic"?basicLearningOrder():groupSel.value==="extended"?extendedLearningOrder():combinationLearningOrder()).forEach(i=>{const o=document.createElement("option");o.value=i;const ok=unlocked(i);o.disabled=!ok;o.textContent=(completed(i)?"✓ ":"")+displayTitle(i)+(masteryOf(i)==="Mastered"?" ★":"")+(ok?"":" 🔒");sel.appendChild(o)});if([...sel.options].some(o=>Number(o.value)===current))sel.value=String(current);else{const first=[...sel.options].find(o=>!o.disabled)||sel.options[0];if(first)sel.value=first.value}renderRecommendation()}
+function syncQuestionGroup(){if(groupSel&&qs[idx]){groupSel.value=questionGroup(idx);const sub=document.getElementById("fundamentalType");if(sub.value&&sub.value!==fundamentalType(idx))sub.value=""}}
+function refreshOptions(){if(!groupSel)return;const sub=document.getElementById("fundamentalType");sub.hidden=groupSel.value!=="basic";const current=Number(sel.value);sel.innerHTML="";(groupSel.value==="basic"?basicLearningOrder().filter(i=>!sub.value||fundamentalType(i)===sub.value):groupSel.value==="extended"?extendedLearningOrder():combinationLearningOrder()).forEach(i=>{const o=document.createElement("option");o.value=i;const ok=unlocked(i);o.disabled=!ok;o.textContent=(completed(i)?"✓ ":"")+displayTitle(i)+(masteryOf(i)==="Mastered"?" ★":"")+(ok?"":" 🔒");sel.appendChild(o)});if([...sel.options].some(o=>Number(o.value)===current))sel.value=String(current);else{const first=[...sel.options].find(o=>!o.disabled)||sel.options[0];if(first)sel.value=first.value}renderRecommendation()}
 function implementationSpec(x){return x.sig}
 function renderQuestionExamples(x){
  const el=document.getElementById("questionExamples");
@@ -117,7 +118,7 @@ function masteryOf(i){const h=getHistory(i),passes=h.filter(a=>a.passed);return 
 window.foundationReviewApi.masteryOf=masteryOf;
 function reviewDue(i){const h=getHistory(i).filter(a=>a.passed);if(!h.length)return false;const days=masteryOf(i)==="Mastered"?7:2;return Date.now()-new Date(h[h.length-1].time).getTime()>=days*86400000}
 function activeFoundationPool(){
- const unfinishedBasics=basicLearningOrder().filter(i=>!completed(i));
+ const unfinishedBasics=basicLearningOrder().filter(i=>!completed(i));const simple=unfinishedBasics.filter(i=>fundamentalType(i)==="simple");if(simple.length)return basicLearningOrder().filter(i=>fundamentalType(i)==="simple");
  return unfinishedBasics.length?basicLearningOrder():allLearningOrder();
 }
 function recommendationOptions(){
@@ -204,7 +205,7 @@ function queueCloud(){
  },800);
 }
 const recommendMenuBtn=document.getElementById("recommendMenuBtn");if(recommendMenuBtn)recommendMenuBtn.onclick=()=>{if(!requireUser())return;const menu=document.getElementById("recommendMenu");const opening=menu.classList.contains("hidden");if(opening)renderRecommendation();menu.classList.toggle("hidden");recommendMenuBtn.setAttribute("aria-expanded",String(opening))};
-groupSel.onchange=()=>{refreshOptions();load();loadCloud();if(!document.getElementById("mapCard").classList.contains("hidden"))renderConceptMap()};sel.onchange=()=>{load();loadCloud()};code.oninput=()=>{setState(idx,{code:code.value});queueCloud()};groupSel.value=questionGroup(idx);refreshOptions();load(false);
+document.getElementById("fundamentalType").onchange=()=>{refreshOptions();load();loadCloud()};groupSel.onchange=()=>{refreshOptions();load();loadCloud();if(!document.getElementById("mapCard").classList.contains("hidden"))renderConceptMap()};sel.onchange=()=>{load();loadCloud()};code.oninput=()=>{setState(idx,{code:code.value});queueCloud()};groupSel.value=questionGroup(idx);refreshOptions();load(false);
 function isAdmin(){return !!user&&String(user.email||"").toLowerCase()===ADMIN_EMAIL}
 async function loadAdminProgress(){
  const status=document.getElementById("adminStatus"),host=document.getElementById("adminUsers");if(!status||!host)return;

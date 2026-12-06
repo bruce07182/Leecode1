@@ -63,7 +63,11 @@ for(const stale of ['DFS / BFS','Recursion & backtracking','Hash map & set'])if(
 if(!python.includes('data-dsa-section="ds"')||!python.includes('data-dsa-section="alg"'))fail('python.html: Data Structures / Algorithms separation missing');
 
 // Important Foundation and LeetCode coverage must not silently shrink.
-const foundationTitles=[...app.matchAll(/title:"([^"]+)"/g)].map(m=>m[1]);
+const curriculumEnd=app.indexOf("];\nlet py");
+const foundationQuestions=vm.runInNewContext(app.slice(0,curriculumEnd+2)+"\nqs");
+const foundationTitles=foundationQuestions.map(q=>q.title);
+if(foundationQuestions.length<61)fail("app.js: expected at least 61 Foundation exercises");
+for(const [i,q] of foundationQuestions.entries())if(!q.title||!q.fn||!q.tests?.length||q.deps.some(d=>!Number.isInteger(d)||d<0||d>=foundationQuestions.length||d===i))fail(`app.js: invalid exercise ${i}`);
 if(foundationTitles.length<40)fail('app.js: Foundation curriculum unexpectedly shrank');
 const catalogIds=[...lc.matchAll(/P\((\d+),/g)].map(m=>Number(m[1]));
 if(catalogIds.length<20||new Set(catalogIds).size!==catalogIds.length)fail('leetcode-practice.js: curated LC catalog missing or duplicated');
